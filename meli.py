@@ -217,6 +217,7 @@ class Meli:
         url = path if path.startswith("http") else f"{BASE}{path}"
         espera = 2
         vistos_429 = 0
+        vistos_dep = 0
 
         for intento in range(1, intentos + intentos_429 + 1):
             cabeceras = {"Authorization": f"Bearer {self.token}",
@@ -246,6 +247,19 @@ class Meli:
                           f"(espera {vistos_429}/{intentos_429})")
                 time.sleep(pausa)
                 espera = min(espera * 2, 60)
+                continue
+
+            # Desde nov-2026 ML contesta al azar ~1 de cada 20 multiget
+            # (/items?ids=...) con 403 "ResourceDeprecated", y el mismo pedido
+            # pasa al reintentar. Solo GET: es lectura, reintentar no duplica.
+            if (resp.status_code == 403 and metodo == "GET"
+                    and "ResourceDeprecated" in resp.text):
+                vistos_dep += 1
+                if vistos_dep > intentos:
+                    raise MeliError(
+                        f"{metodo} {url} -> HTTP 403 ResourceDeprecated "
+                        f"{vistos_dep} veces seguidas: {resp.text[:300]}")
+                time.sleep(min(2 * vistos_dep, 10))
                 continue
 
             if resp.status_code == 401 and intento == 1:
