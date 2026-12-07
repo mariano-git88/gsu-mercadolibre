@@ -33,7 +33,7 @@ from meli import Meli
 BASE_CB = "https://rest.contabilium.com.uy"
 USER_AGENT = "GSU-MercadoLibre/1.0"
 DEPOSITOS = {"VENTAS": 832, "MFLEX": 872}
-ATRIBUTOS = ["id", "title", "status", "sub_status", "available_quantity",
+ATRIBUTOS = ["id", "title", "status", "sub_status", "available_quantity", "price",
              "attributes", "user_product_id", "catalog_listing", "permalink"]
 
 
@@ -112,9 +112,21 @@ def publicaciones(ml):
     return ids, list(pubs.values())
 
 
+PACK_SKU = re.compile(r"\s+x\s*(\d+)\s*unidades\s*$", re.I)
+
+
 def unidades_del_pack(pub):
-    m = re.search(r"\bx\s*(\d+)\s*unidades\b", pub.get("title") or "", re.I)
+    # Los packs creados por packs.py llevan "<SKU> x N unidades" en el SKU y
+    # "Pack N Unidades" en el titulo; los viejos, "x N unidades" en el titulo.
+    m = PACK_SKU.search(sku_del_atributo(pub) or "")
+    if not m:
+        m = re.search(r"\b(?:x|pack)\s*(\d+)\s*unidades\b", pub.get("title") or "", re.I)
     return int(m.group(1)) if m else 1
+
+
+def sku_base(sku):
+    """El SKU del suelto: a un pack se le saca el ' x N unidades'."""
+    return PACK_SKU.sub("", sku or "").strip()
 
 
 # ------------------------------------------------------------ cruce
@@ -131,7 +143,10 @@ def main():
     idx = defaultdict(lambda: {"VENTAS": 0.0, "MFLEX": 0.0})
     for nombre, d in dep.items():
         for cod, q in d.items():
-            base = re.sub(r"-L\.\d+$", "", cod)  # lote cuenta como el SKU
+            # El lote cuenta como el SKU: "SGC H 12-L.5" y tambien
+            # "SGC CBO 6 E L.6E02" (con espacio y letras; ojo que el lote
+            # puede llevar letras que el SKU publicado no tiene).
+            base = re.sub(r"(-L\.\d+|\s+L\.\w+)$", "", cod)
             idx[norm(base)][nombre] += q
     print(f"  VENTAS {len(dep['VENTAS'])} conceptos, MFLEX {len(dep['MFLEX'])}")
 
@@ -146,7 +161,7 @@ def main():
 
     filas = []
     for sku, ps in por_sku.items():
-        st = idx.get(norm(sku))
+        st = idx.get(norm(sku_base(sku)))
         ventas = st["VENTAS"] if st else 0
         mflex = st["MFLEX"] if st else 0
         if ventas + mflex <= 0:

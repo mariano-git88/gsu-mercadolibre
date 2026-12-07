@@ -341,7 +341,22 @@ class Meli:
             params = {"ids": ",".join(lote)}
             if atributos:
                 params["attributes"] = ",".join(atributos)
-            for fila in self.get("/items", **params):
+            try:
+                filas = self.get("/items", **params)
+            except MeliError as e:
+                # El multiget esta deprecado y desde dic-2026 rechaza lotes
+                # enteros con 403 ResourceDeprecated. Se lee de a una.
+                if "ResourceDeprecated" not in str(e):
+                    raise
+                filas = []
+                for i in lote:
+                    try:
+                        b = self.get(f"/items/{i}", **({"attributes": params["attributes"]}
+                                                      if atributos else {}))
+                        filas.append({"code": 200, "body": b})
+                    except MeliError as e2:
+                        filas.append({"code": 0, "body": {"id": i, "error": str(e2)[:200]}})
+            for fila in filas:
                 if fila.get("code") == 200:
                     yield fila["body"]
                 else:
