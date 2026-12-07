@@ -169,6 +169,34 @@ def plan(ml, callback=print):
     return filas
 
 
+def _num(valor):
+    m = re.match(r"\s*([\d.,]+)\s*(\w+)", str(valor or ""))
+    if not m:
+        return None, None
+    return float(m.group(1).replace(",", ".")), m.group(2)
+
+
+def medidas_del_pack(d, unidades):
+    """
+    SELLER_PACKAGE_* del pack a partir de las del suelto: peso x N y la medida
+    mas fina x N (las unidades apiladas). ML las exige para publicar. Si el
+    suelto no las tiene, NO se inventan: el pack no se publica.
+    """
+    med = {a["id"]: a.get("value_name") for a in d.get("attributes") or []
+           if a.get("id", "").startswith("SELLER_PACKAGE_")}
+    lados = {k: _num(med.get(f"SELLER_PACKAGE_{k}")) for k in ("HEIGHT", "WIDTH", "LENGTH")}
+    peso, up = _num(med.get("SELLER_PACKAGE_WEIGHT"))
+    if peso is None or any(v[0] is None for v in lados.values()):
+        raise MeliError("el suelto no tiene medidas de paquete (SELLER_PACKAGE_*): no se inventan")
+    fino = min(lados, key=lambda k: lados[k][0])
+    out = []
+    for k, (v, u) in lados.items():
+        v = v * unidades if k == fino else v
+        out.append({"id": f"SELLER_PACKAGE_{k}", "value_name": f"{math.ceil(v)} {u}"})
+    out.append({"id": "SELLER_PACKAGE_WEIGHT", "value_name": f"{math.ceil(peso * unidades)} {up}"})
+    return out
+
+
 def crear_pack(ml, item_base, unidades, precio, stock, nota=""):
     """Publica el pack y lo deja ACTIVO. Devuelve el id nuevo."""
     d = ml.get(f"/items/{item_base}")
@@ -185,6 +213,8 @@ def crear_pack(ml, item_base, unidades, precio, stock, nota=""):
         if a.get("value_name"):
             x["value_name"] = a["value_name"]
         att.append(x)
+    att = [a for a in att if not a["id"].startswith("SELLER_PACKAGE_")]
+    att += medidas_del_pack(d, unidades)
     sku_pack = f"{sku} x {unidades} unidades"
     att.append({"id": "SELLER_SKU", "value_name": sku_pack})
     envio = {"mode": d["shipping"].get("mode"), "local_pick_up": con_retiro(d),
