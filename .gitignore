@@ -81,3 +81,8 @@ promos_planilla_simulacion.csv
 # Cache de la lista de precios de Contabilium (se regenera solo)
 lista_gsu.json
 cruce_stock.csv
+
+# Cualquier copia de los secrets (backups incluidos) — NO subir. El repo es publico.
+.streamlit/
+*.toml.bak
+secrets.toml
