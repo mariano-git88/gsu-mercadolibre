@@ -57,6 +57,14 @@ jobs:
             python publicidad_cron.py
           fi
 
+      # El piso de marca (Costo x 1,85) se corre aca, una vez por semana:
+      # cuando sube la lista de Contabilium los precios de ML quedan abajo
+      # sin que nadie lo note (7/12/2026: 202 publicaciones). Va despues de
+      # la publicidad para que un error aca no la frene.
+      - name: Subir al piso de marca lo que quedo abajo
+        if: github.event_name == 'schedule'
+        run: python lista_gsu.py --aplicar
+
       - name: Limpiar credenciales
         if: always()
         run: rm -f .streamlit/secrets.toml

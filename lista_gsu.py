@@ -42,6 +42,7 @@ andando igual que antes, sin piso de marca.
 """
 
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -421,7 +422,9 @@ def aplicar_subida(ml, plan, operador="", callback=None):
     filas, total = [], len(pendientes)
 
     for n, (_, f) in enumerate(pendientes.iterrows(), start=1):
-        nuevo = round(float(f["piso"]), 2)
+        # Entero y hacia arriba: en ML los precios van sin decimales, y el
+        # piso es un minimo, asi que redondear para abajo lo perforaria.
+        nuevo = math.ceil(float(f["piso"]) - 1e-9)
         try:
             ok, detalle = ml.actualizar_publicacion(
                 f["item_id"], {"price": nuevo},
@@ -468,6 +471,24 @@ def main():
         for p in c["sin_cruce"][:12]:
             print(f"    {str(sku_del_atributo(p)):<26} "
                   f"{(p.get('title') or '')[:42]}")
+
+    if "--aplicar" in sys.argv:
+        # Uso del cron semanal: la lista de Contabilium sube y los precios de
+        # ML quedan atras sin que nadie lo note (7/12/2026: 202 publicaciones
+        # un 5,7% abajo). Se relee todo en vivo y se respetan las promos.
+        import cruce_stock as cs
+        from meli import Meli
+        ml = Meli(verbose=False)
+        _, vivas = cs.publicaciones(ml)
+        plan = plan_subir_al_piso(ml, vivas, refrescar=True)
+        res = resumen_plan(plan)
+        print(f"\nPlan: {res}")
+        if res.get("suben"):
+            r = aplicar_subida(ml, plan, operador="cron")
+            print(f"Subidas: {r['resultado'].value_counts().to_dict()}")
+            for _, f in r[r["resultado"] != "OK"].iterrows():
+                print(f"  ERROR {f['item_id']}: {f['detalle']}")
+        return 0
 
     print(f"\n  POR DEBAJO DEL PISO: {len(c['violan'])} de {c['cruzan']}")
     for p, piso in sorted(c["violan"],
