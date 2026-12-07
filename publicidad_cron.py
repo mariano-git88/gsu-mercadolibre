@@ -70,9 +70,14 @@ TOPE_APAGAR = None
 # gastar por mas anuncios que entren.
 TOPE_SUMAR = None
 
-# Debajo de este gasto en el periodo no vale la pena tocar nada: son
-# centavos y el anuncio puede estar recien arrancando.
-GASTO_MINIMO = 3000.0
+# Debajo de este gasto en el periodo no vale la pena tocar nada: el anuncio
+# puede estar recien arrancando.
+#
+# Era $3.000, el numero de Argentina ("son centavos"). En Uruguay son 2,5
+# tickets y la mitad de lo que gasta la cuenta en un mes: el bidet Aqualaf
+# llevaba $1.038 sin una venta y el cron no lo tocaba (7/12/2026). Ahora sale
+# del mismo `gasto_minimo` de la config que usa `analizar` ($500 en UY).
+GASTO_MINIMO = None   # None = publicidad.config()["gasto_minimo"]
 
 DIAS = 30
 
@@ -142,8 +147,10 @@ def correr(aplicar=False, verbose=True, log=None, conv=None, ml=None):
     log(f"\n{len(plan)} anuncios · gasto {pes(plan['gasto'].sum())} · "
         f"facturado {pes(plan['facturado'].sum())}")
 
+    minimo = (GASTO_MINIMO if GASTO_MINIMO is not None
+              else publicidad.config()["gasto_minimo"])
     apagar = plan[(plan["accion"] == "pausar")
-                  & (plan["gasto"] >= GASTO_MINIMO)
+                  & (plan["gasto"] >= minimo)
                   & (plan["ad_group_id"].notna())].copy()
     apagar = apagar.sort_values("gasto", ascending=False)
 
