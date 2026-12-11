@@ -275,3 +275,9 @@ Descartado con datos: la cuenta tiene **33 preguntas en toda su historia**.
 El motor arma su base con BM25 sobre las respuestas propias, y con 33 no hay
 con qué. Dejar `ia_activa` apagado y no deployar
 `responder_preguntas.yml`.
+
+## Aprendido 2026-12-11 (vuelta diaria)
+
+- Publicidad: los anuncios sumados a la campaña 358685928 por el panel aparecen dias despues en `IDLE` con `campaign_id: 0` (ad_group), sin que nuestras herramientas los saquen. Releer los ad_groups al dia siguiente de sumarlos. Escribir por la API (`PUT ad_groups`) da 401 "User does not have permission to write": solo anda `panel_ads.agregar`.
+- Titulos: una publicacion con `family_name` no deja cambiar el titulo (error 374, BODY_INVALID_FIELDS).
+- Promos de ML (DEAL/SMART): con las propias al piso exacto, no hay margen para ninguna.
