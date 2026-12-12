@@ -281,3 +281,8 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Publicidad: los anuncios sumados a la campaña 358685928 por el panel aparecen dias despues en `IDLE` con `campaign_id: 0` (ad_group), sin que nuestras herramientas los saquen. Releer los ad_groups al dia siguiente de sumarlos. Escribir por la API (`PUT ad_groups`) da 401 "User does not have permission to write": solo anda `panel_ads.agregar`.
 - Titulos: una publicacion con `family_name` no deja cambiar el titulo (error 374, BODY_INVALID_FIELDS).
 - Promos de ML (DEAL/SMART): con las propias al piso exacto, no hay margen para ninguna.
+
+## Aprendido 2026-12-12 (vuelta diaria)
+
+- Publicidad: despues de `panel_ads.cambiar(...,'paused')`, `ad_groups/{id}` sigue diciendo ACTIVE unos segundos; a los ~20 s da PAUSED. Esperar antes de verificar.
+- Anuncios que pausamos pueden volver a ACTIVE por cambios hechos en el panel (campana nueva "Navidad" 8510013 y presupuesto de la principal subido a $381 el 11/12-dic, fuera de nuestras herramientas). El cron no los re-evalua por el enfriamiento de 21 dias: revisar a mano los que mas gastan.
