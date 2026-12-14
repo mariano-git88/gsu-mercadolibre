@@ -286,3 +286,10 @@ con qué. Dejar `ia_activa` apagado y no deployar
 
 - Publicidad: despues de `panel_ads.cambiar(...,'paused')`, `ad_groups/{id}` sigue diciendo ACTIVE unos segundos; a los ~20 s da PAUSED. Esperar antes de verificar.
 - Anuncios que pausamos pueden volver a ACTIVE por cambios hechos en el panel (campana nueva "Navidad" 8510013 y presupuesto de la principal subido a $381 el 11/12-dic, fuera de nuestras herramientas). El cron no los re-evalua por el enfriamiento de 21 dias: revisar a mano los que mas gastan.
+
+## Aprendido 2026-12-14 (vuelta diaria)
+
+- **No lanzar varios scripts a la vez con el token vencido**: cada uno renueva y la hoja `tokens_ml` quedo con la cabecera en el medio (KeyError 'refresh_token'). `almacen.guardar_tokens` ahora escribe A1:F2 de una sola vez. Si vuelve a pasar: probar los access_token de cada fila contra /users/me, dejar cabecera + una fila y forzar `Meli()._renovar()`.
+- `items_detalle`: despues del primer 403 ResourceDeprecated ya no prueba el multiget (cada intento costaba ~30 s). catalogo.py: 20 min -> 1,5 min.
+- Publicidad: cuando una publicacion se queda sin stock y se pausa, ML la saca de la campana (queda en campaign 346226144 / idle). Eso explica los anuncios "que desaparecian" el 11-dic. Al reponer, volver a sumarla con `panel_ads.agregar`.
+- La jeringa SGC E 12 y su pack x2 quedaron en 0 a las 08:09 hora UY (MFLEX = 0) con sub_status paused_by_seller: es el ajuste de stock de horario de oficina, no una pausa a mano.
