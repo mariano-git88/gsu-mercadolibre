@@ -93,14 +93,27 @@ def asegurar_combo(cb, sku_pack, aplicar=False):
     if not m:
         return "no_es_pack", sku_pack
     unidades, sku_base = int(m.group(1)), cs.sku_base(sku_pack)
-    ya = cb.por_codigo(sku_pack)
-    if ya:
-        return verificar(cb, ya, sku_base, unidades)
     base = cb.por_codigo(sku_base)
     if not base:
         return "sin_suelto", f"{sku_base!r} no existe en Contabilium"
-    if base.get("Tipo") != "Producto":
+    if base.get("Tipo") == "Combo":
+        # El suelto ya es un combo (ej. SGC H 12 -> lote SGC H 12-L.5). Si tiene un
+        # solo componente, el pack apunta a ese componente x N; un combo de combos
+        # no se arma (no se sabe si Contabilium lo explota en dos niveles).
+        items = cb.detalle(base["Id"]).get("Items") or []
+        if len(items) != 1:
+            return "suelto_no_producto", f"{sku_base} es Combo con {len(items)} componentes"
+        comp = cb.por_codigo(items[0]["Codigo"])
+        if not comp or comp.get("Tipo") != "Producto":
+            return "suelto_no_producto", f"el componente de {sku_base} no es un Producto"
+        unidades = unidades * float(items[0]["Cantidad"])
+        unidades = int(unidades) if unidades == int(unidades) else unidades
+        sku_base, base = comp["Codigo"], {**comp, "Nombre": base["Nombre"]}
+    elif base.get("Tipo") != "Producto":
         return "suelto_no_producto", f"{sku_base} es {base.get('Tipo')}"
+    ya = cb.por_codigo(sku_pack)
+    if ya:
+        return verificar(cb, ya, sku_base, unidades)
     cuerpo = cuerpo_combo(base, sku_pack, unidades)
     if not aplicar:
         return "crearia", cuerpo
