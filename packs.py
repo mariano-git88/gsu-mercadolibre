@@ -26,7 +26,7 @@ Reglas (decididas con datos, no supuestas)
   dos veces (ver CRAFTERS, `feedback_stock_publicado_dos_veces`).
 - **Retiro en persona**: solo AQUALAF, BOSCH, DREMEL o SKU SPS (Mariano,
   7/12/2026). Los packs de marcas propias salen sin retiro.
-- **SKU**: `<SKU del suelto> x <N> unidades`; `cruce_stock.py` lo reconoce y
+- **SKU**: `<SKU del suelto> X <N> UNIDADES` (mayusculas, como el combo); `cruce_stock.py` lo reconoce y
   divide por N.
 - **Combo en Contabilium ANTES de publicar** (`combos_contabilium`): el
   integrador factura buscando el SKU como codigo de concepto; sin el combo
@@ -220,9 +220,14 @@ def crear_pack(ml, item_base, unidades, precio, stock, nota=""):
         att.append(x)
     att = [a for a in att if not a["id"].startswith("SELLER_PACKAGE_")]
     att += medidas_del_pack(d, unidades)
-    sku_pack = f"{sku} x {unidades} unidades"
-    estado, detalle = combos_contabilium.asegurar_combo(
-        combos_contabilium.Contabilium(), sku_pack, aplicar=True)
+    # En MAYUSCULAS: Contabilium guarda asi el codigo del combo, y el SKU de ML
+    # tiene que ser identico para que el integrador lo encuentre.
+    sku_pack = f"{sku} X {unidades} UNIDADES"
+    try:
+        estado, detalle = combos_contabilium.asegurar_combo(
+            combos_contabilium.Contabilium(), sku_pack, aplicar=True)
+    except Exception as e:  # noqa: BLE001 - Contabilium caido no tiene que matar el lote
+        estado, detalle = "error", str(e)
     if estado not in ("creado", "ya_estaba"):
         raise MeliError(f"sin combo en Contabilium ({estado}: {detalle}); no se publica")
     att.append({"id": "SELLER_SKU", "value_name": sku_pack})
