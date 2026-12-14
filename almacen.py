@@ -384,9 +384,14 @@ def guardar_tokens(datos):
         try:
             hoja = _hoja(_abrir(), HOJA_TOKENS, COLUMNAS_TOKENS)
             fila = [str(datos.get(c, "")) for c in COLUMNAS_TOKENS]
-            hoja.clear()
-            hoja.append_row(COLUMNAS_TOKENS)
-            hoja.append_row(fila)
+            # Una sola escritura sobre A1:F2, sin clear + append. Con
+            # clear/append, dos procesos renovando a la vez (14-dic-2026: tres
+            # scripts lanzados juntos con el token vencido) intercalaban sus
+            # filas y la cabecera quedaba en el medio: la siguiente lectura
+            # tomaba un token como nombre de columna y reventaba con
+            # KeyError 'refresh_token'.
+            hoja.update(values=[COLUMNAS_TOKENS, fila], range_name="A1")
+            hoja.batch_clear(["A3:Z1000"])
             return datos
         except Exception as e:
             if not _es_transitorio(e):

@@ -342,12 +342,18 @@ class Meli:
             if atributos:
                 params["attributes"] = ",".join(atributos)
             try:
+                # Si el multiget ya fue rechazado en esta sesion, no se insiste:
+                # cada intento fallido cuesta ~30 s de reintentos y con 800
+                # publicaciones la lectura pasaba de 2 a 20+ minutos.
+                if getattr(self, "_multiget_muerto", False):
+                    raise MeliError("ResourceDeprecated (multiget salteado)")
                 filas = self.get("/items", **params)
             except MeliError as e:
                 # El multiget esta deprecado y desde dic-2026 rechaza lotes
                 # enteros con 403 ResourceDeprecated. Se lee de a una.
                 if "ResourceDeprecated" not in str(e):
                     raise
+                self._multiget_muerto = True
                 filas = []
                 for i in lote:
                     try:
