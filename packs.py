@@ -28,6 +28,10 @@ Reglas (decididas con datos, no supuestas)
   7/12/2026). Los packs de marcas propias salen sin retiro.
 - **SKU**: `<SKU del suelto> x <N> unidades`; `cruce_stock.py` lo reconoce y
   divide por N.
+- **Combo en Contabilium ANTES de publicar** (`combos_contabilium`): el
+  integrador factura buscando el SKU como codigo de concepto; sin el combo
+  factura igual pero no descuenta stock (paso el 9/12/2026). Si el combo no
+  se puede armar (el suelto no existe o es otro combo), el pack no se publica.
 
 Trampas de POST /items heredadas de CRAFTERS: el GTIN se hereda del suelto,
 los atributos se copian TODOS, no se manda `title` (lo arma `family_name`, 60
@@ -44,6 +48,7 @@ import time
 from datetime import datetime, timedelta
 
 import cruce_stock as cs
+import combos_contabilium
 import costos_gsu
 import lista_gsu
 from catalogo import sku_del_atributo
@@ -216,6 +221,10 @@ def crear_pack(ml, item_base, unidades, precio, stock, nota=""):
     att = [a for a in att if not a["id"].startswith("SELLER_PACKAGE_")]
     att += medidas_del_pack(d, unidades)
     sku_pack = f"{sku} x {unidades} unidades"
+    estado, detalle = combos_contabilium.asegurar_combo(
+        combos_contabilium.Contabilium(), sku_pack, aplicar=True)
+    if estado not in ("creado", "ya_estaba"):
+        raise MeliError(f"sin combo en Contabilium ({estado}: {detalle}); no se publica")
     att.append({"id": "SELLER_SKU", "value_name": sku_pack})
     envio = {"mode": d["shipping"].get("mode"), "local_pick_up": con_retiro(d),
              "free_shipping": precio >= ESCALON}
