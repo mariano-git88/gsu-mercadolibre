@@ -59,8 +59,45 @@ def _token_cb():
     raise RuntimeError("Contabilium sigue en 429 despues de reintentar")
 
 
+def codigos_combo(token):
+    """Codigos de los conceptos Tipo Combo. getStockByDeposito los lista con el
+    stock DERIVADO de sus componentes (lo armable): sumarlos cuenta la misma
+    mercaderia dos veces (SGC H 12 = SGC H 12-L.5 daba el doble, 14/12/2026)."""
+    cab = {"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
+    combos, pagina = set(), 1
+    while pagina < 200:
+        for intento in range(5):
+            r = requests.get(f"{BASE_CB}/api/conceptos/search", headers=cab,
+                             params={"page": pagina}, timeout=60)
+            if r.status_code == 429:
+                time.sleep(5 * (intento + 1))
+                continue
+            break
+        if r.status_code != 200:
+            raise RuntimeError(f"conceptos/search pag {pagina} -> HTTP {r.status_code}: {r.text[:200]}")
+        items = r.json().get("Items") or []
+        if not items:
+            break
+        combos |= {str(c.get("Codigo") or "").strip().upper() for c in items if c.get("Tipo") == "Combo"}
+        pagina += 1
+    return combos
+
+
+_COMBOS = {}
+
+
+def sin_lote(cod):
+    """'SGC H 12-L.5' y 'SGC CBO 6 E L.6E02' cuentan como el SKU sin el lote."""
+    # El punto final tambien se va: el combo 'SGC CBO 6 E.' es el lote 'SGC CBO 6 E L.6E02'.
+    return re.sub(r"(-L\.\d+|\s+L\.\w+)$", "", (cod or "").strip()).rstrip(".").strip()
+
+
 def stock_por_deposito(token, dep_id):
-    """{Codigo: StockConReservas}. TotalPage en CB UY es el tamano de pagina."""
+    """{Codigo: StockConReservas}, SIN los combos (ver codigos_combo).
+    TotalPage en CB UY es el tamano de pagina."""
+    if token not in _COMBOS:
+        _COMBOS[token] = codigos_combo(token)
+    combos = _COMBOS[token]
     cab = {"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
     salida, n, pagina = {}, 0, 1
     while pagina < 500:
@@ -82,7 +119,7 @@ def stock_por_deposito(token, dep_id):
             break
         for it in items:
             cod = str(it.get("Codigo") or "").strip()
-            if cod:
+            if cod and cod.upper() not in combos:
                 salida[cod] = salida.get(cod, 0) + float(it.get("StockConReservas") or 0)
         n += len(items)
         if n >= (cuerpo.get("TotalItems") or 0):
@@ -146,7 +183,7 @@ def main():
             # El lote cuenta como el SKU: "SGC H 12-L.5" y tambien
             # "SGC CBO 6 E L.6E02" (con espacio y letras; ojo que el lote
             # puede llevar letras que el SKU publicado no tiene).
-            base = re.sub(r"(-L\.\d+|\s+L\.\w+)$", "", cod)
+            base = sin_lote(cod)
             idx[norm(base)][nombre] += q
     print(f"  VENTAS {len(dep['VENTAS'])} conceptos, MFLEX {len(dep['MFLEX'])}")
 
@@ -161,7 +198,7 @@ def main():
 
     filas = []
     for sku, ps in por_sku.items():
-        st = idx.get(norm(sku_base(sku)))
+        st = idx.get(norm(sin_lote(sku_base(sku))))
         ventas = st["VENTAS"] if st else 0
         mflex = st["MFLEX"] if st else 0
         if ventas + mflex <= 0:
