@@ -293,3 +293,10 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - `items_detalle`: despues del primer 403 ResourceDeprecated ya no prueba el multiget (cada intento costaba ~30 s). catalogo.py: 20 min -> 1,5 min.
 - Publicidad: cuando una publicacion se queda sin stock y se pausa, ML la saca de la campana (queda en campaign 346226144 / idle). Eso explica los anuncios "que desaparecian" el 11-dic. Al reponer, volver a sumarla con `panel_ads.agregar`.
 - La jeringa SGC E 12 y su pack x2 quedaron en 0 a las 08:09 hora UY (MFLEX = 0) con sub_status paused_by_seller: es el ajuste de stock de horario de oficina, no una pausa a mano.
+
+## Aprendido 2026-12-15 (vuelta diaria)
+
+- Entre el 14 y el 15-dic cayeron a 0 en ML **33 SKU, todos con MFLEX = 0** y mercaderia en VENTAS, sin ninguna escritura nuestra en la auditoria. Refuerza que algo sincroniza ML con el deposito MFLEX. El arreglo de fondo es tener mercaderia en MFLEX; mientras tanto, reponer con la regla.
+- Al reactivar publicaciones pausadas hace tiempo, **tienen el precio viejo**: correr `lista_gsu.py --aplicar` en la misma vuelta (el 15-dic quedaron 27 debajo del piso). `lista_gsu.py` lee `catalogo.json` (cache): para verificar, releer los items.
+- Los espejos no-catalogo con titulo `#ref!` (family_name roto) vuelven a revision ("titulo/fotos no coinciden") cada vez que se reactivan. Su gemela de catalogo comparte pozo y sigue vendiendo.
+- `facturas_sin_concepto.py` lista ventas viejas aunque el SKU ya se haya corregido: mirar el SKU actual antes de tocar.
