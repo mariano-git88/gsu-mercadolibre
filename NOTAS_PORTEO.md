@@ -300,3 +300,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Al reactivar publicaciones pausadas hace tiempo, **tienen el precio viejo**: correr `lista_gsu.py --aplicar` en la misma vuelta (el 15-dic quedaron 27 debajo del piso). `lista_gsu.py` lee `catalogo.json` (cache): para verificar, releer los items.
 - Los espejos no-catalogo con titulo `#ref!` (family_name roto) vuelven a revision ("titulo/fotos no coinciden") cada vez que se reactivan. Su gemela de catalogo comparte pozo y sigue vendiendo.
 - `facturas_sin_concepto.py` lista ventas viejas aunque el SKU ya se haya corregido: mirar el SKU actual antes de tocar.
+
+## Aprendido 2026-12-16 (vuelta diaria)
+
+- Publicaciones en revision `waiting_for_patch` con infraccion CATALOG ("Verifica el producto de catalogo que te sugerimos") **se destraban por API**: si `/items/{id}/catalog_listing_eligibility` dice READY_FOR_OPTIN y la ficha sugerida es el mismo producto (mirar MODEL/medidas de `/products/{id}`), `POST /items/catalog_listings {item_id, catalog_product_id}` crea la gemela de catalogo y **la original vuelve a active** en segundos. Hecho con topetina TPR BC y adhesivo ARN FL 2 B. Si la ficha sugerida es otro producto (burlete SLT EA -> "Normal" en vez de "Extra Ancho"), NO: va por el panel ("Es diferente").
+- `/users/{id}/items/search?status=under_review` devuelve 0 aunque haya items en revision: filtrar despues de leer todo con `scan_items`.
+- `lista_gsu.plan_subir_al_piso` solo mira activas. Las **pausadas sin stock tambien tienen que estar al piso**: si el deposito les vuelve a dar stock, ML las reactiva sola con el precio viejo. El 16-dic habia 36 pausadas debajo del piso (subidas). Subir precio a una pausada no la reactiva.
