@@ -306,3 +306,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Publicaciones en revision `waiting_for_patch` con infraccion CATALOG ("Verifica el producto de catalogo que te sugerimos") **se destraban por API**: si `/items/{id}/catalog_listing_eligibility` dice READY_FOR_OPTIN y la ficha sugerida es el mismo producto (mirar MODEL/medidas de `/products/{id}`), `POST /items/catalog_listings {item_id, catalog_product_id}` crea la gemela de catalogo y **la original vuelve a active** en segundos. Hecho con topetina TPR BC y adhesivo ARN FL 2 B. Si la ficha sugerida es otro producto (burlete SLT EA -> "Normal" en vez de "Extra Ancho"), NO: va por el panel ("Es diferente").
 - `/users/{id}/items/search?status=under_review` devuelve 0 aunque haya items en revision: filtrar despues de leer todo con `scan_items`.
 - `lista_gsu.plan_subir_al_piso` solo mira activas. Las **pausadas sin stock tambien tienen que estar al piso**: si el deposito les vuelve a dar stock, ML las reactiva sola con el precio viejo. El 16-dic habia 36 pausadas debajo del piso (subidas). Subir precio a una pausada no la reactiva.
+
+## Aprendido 2026-12-17 (vuelta diaria)
+
+- Pausar anuncios: `publicidad.cambiar_estado` (API) da 401 tambien en la campana Navidad 8510013; `panel_ads.cambiar` anda y `panel_ads.estado_real` confirma PAUSED a los ~25 s.
+- La sincronizacion de stock deja muchas **activas** con ML = MFLEX, muy por debajo de la regla (ej. abrojo AFX VA 2 con 7 u y 350 en VENTAS). Las que tienen MFLEX = 0 terminan cayendo a 0 cuando venden lo poco que tienen: conviene reponer con la regla tambien a las activas con stock chico, no solo a las pausadas.
+- `/products/{id}/items` da 403 para esta app: la competencia en una ficha de catalogo no se puede leer por API.
