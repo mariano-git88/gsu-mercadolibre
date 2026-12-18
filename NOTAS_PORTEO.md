@@ -312,3 +312,5 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Pausar anuncios: `publicidad.cambiar_estado` (API) da 401 tambien en la campana Navidad 8510013; `panel_ads.cambiar` anda y `panel_ads.estado_real` confirma PAUSED a los ~25 s.
 - La sincronizacion de stock deja muchas **activas** con ML = MFLEX, muy por debajo de la regla (ej. abrojo AFX VA 2 con 7 u y 350 en VENTAS). Las que tienen MFLEX = 0 terminan cayendo a 0 cuando venden lo poco que tienen: conviene reponer con la regla tambien a las activas con stock chico, no solo a las pausadas.
 - `/products/{id}/items` da 403 para esta app: la competencia en una ficha de catalogo no se puede leer por API.
+- Recalcular margenes desde script: `costos, _ = costos_gsu.traer_costos()` (devuelve tupla); en un clon nuevo no hay `catalogo.json`, usar `catalogo.bajar_catalogo(ml)`; ids con `rentabilidad.items_de_costos(costos, pubs)`. Tarda ~8 min.
+- Si un anuncio vende pero su ACOS supera el margen (mosquitero 100x120, 18-dic), subir un poco el precio en temporada antes que pausar el anuncio.
