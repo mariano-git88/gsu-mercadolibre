@@ -314,3 +314,8 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - `/products/{id}/items` da 403 para esta app: la competencia en una ficha de catalogo no se puede leer por API.
 - Recalcular margenes desde script: `costos, _ = costos_gsu.traer_costos()` (devuelve tupla); en un clon nuevo no hay `catalogo.json`, usar `catalogo.bajar_catalogo(ml)`; ids con `rentabilidad.items_de_costos(costos, pubs)`. Tarda ~8 min.
 - Si un anuncio vende pero su ACOS supera el margen (mosquitero 100x120, 18-dic), subir un poco el precio en temporada antes que pausar el anuncio.
+
+## Aprendido 2026-12-19 (vuelta diaria)
+
+- Mirar la publicidad en ventanas de 2-3 dias, no solo 7: el mosquitero 100x120 tenia ACOS 48% en 7 dias pero el 15-16 dic fue 19% y el 17-18 dic 161% (gasto $1.518, 1 venta). El promedio de 7 dias tapaba que ya estaba perdiendo. Pausado por panel.
+- La jeringa 12 g (pozo MLUU2829373119) volvio a bajar de 29 a 11 (= casi MFLEX) entre el 15 y el 19-dic: la sincronizacion sigue pisando lo que cargamos.
