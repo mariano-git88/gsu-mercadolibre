@@ -319,3 +319,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 
 - Mirar la publicidad en ventanas de 2-3 dias, no solo 7: el mosquitero 100x120 tenia ACOS 48% en 7 dias pero el 15-16 dic fue 19% y el 17-18 dic 161% (gasto $1.518, 1 venta). El promedio de 7 dias tapaba que ya estaba perdiendo. Pausado por panel.
 - La jeringa 12 g (pozo MLUU2829373119) volvio a bajar de 29 a 11 (= casi MFLEX) entre el 15 y el 19-dic: la sincronizacion sigue pisando lo que cargamos.
+
+## Aprendido 2026-12-21 (vuelta diaria)
+
+- Al pausar un anuncio que se comia el presupuesto, ML reparte ese gasto en el resto de la campana: despues de pausar el mosquitero 100x120 (19-dic), la jeringa 12 g MLU1521865196 (campana 358685928) gasto $1.067 en 19-20 dic con 24 clics y 0 ventas, y el combo Aqualaf $397 en 2 dias. Revisar la campana en ventanas de 2 dias el dia siguiente a cada pausa. Jeringa pausada por panel (ad_group 2779856168).
+- Los presupuestos diarios leidos por API el 21-dic: Navidad 8510013 $441, principal 358685928 $381 (no $201 como decia la consigna). No los toco el agente.
+- 27 pozos activos volvieron a quedar debajo de la regla max(MFLEX, 10% VENTAS) en 2 dias (la jeringa otra vez 29 -> 26). La reposicion hay que repetirla cada vuelta.
