@@ -325,3 +325,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Al pausar un anuncio que se comia el presupuesto, ML reparte ese gasto en el resto de la campana: despues de pausar el mosquitero 100x120 (19-dic), la jeringa 12 g MLU1521865196 (campana 358685928) gasto $1.067 en 19-20 dic con 24 clics y 0 ventas, y el combo Aqualaf $397 en 2 dias. Revisar la campana en ventanas de 2 dias el dia siguiente a cada pausa. Jeringa pausada por panel (ad_group 2779856168).
 - Los presupuestos diarios leidos por API el 21-dic: Navidad 8510013 $441, principal 358685928 $381 (no $201 como decia la consigna). No los toco el agente.
 - 27 pozos activos volvieron a quedar debajo de la regla max(MFLEX, 10% VENTAS) en 2 dias (la jeringa otra vez 29 -> 26). La reposicion hay que repetirla cada vuelta.
+
+## Aprendido 2026-12-22 (vuelta diaria)
+
+- El multiget `/items?ids=` ahora devuelve **410 Gone** (antes 403 ResourceDeprecated). `meli.items_detalle` cae a leer de a una tambien con 410; sin eso `cruce_stock.py` se cortaba.
+- Mosquitero 100x120: sin anuncio desde el 19-dic siguio vendiendo organico (5 u el 19, 6 u el 21) porque gana el catalogo. El anuncio solo compraba ventas que iban a llegar igual. Precio 659 -> 699 para probar elasticidad.
+- Combo Aqualaf (Navidad): $1.027 en 7 dias sin ventas, pausado por panel al superar el margen de una venta.

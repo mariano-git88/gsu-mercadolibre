@@ -350,8 +350,9 @@ class Meli:
                 filas = self.get("/items", **params)
             except MeliError as e:
                 # El multiget esta deprecado y desde dic-2026 rechaza lotes
-                # enteros con 403 ResourceDeprecated. Se lee de a una.
-                if "ResourceDeprecated" not in str(e):
+                # enteros con 403 ResourceDeprecated (y desde el 22-dic con
+                # 410 Gone). Se lee de a una.
+                if "ResourceDeprecated" not in str(e) and "HTTP 410" not in str(e):
                     raise
                 self._multiget_muerto = True
                 filas = []
