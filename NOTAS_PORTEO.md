@@ -331,3 +331,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - El multiget `/items?ids=` ahora devuelve **410 Gone** (antes 403 ResourceDeprecated). `meli.items_detalle` cae a leer de a una tambien con 410; sin eso `cruce_stock.py` se cortaba.
 - Mosquitero 100x120: sin anuncio desde el 19-dic siguio vendiendo organico (5 u el 19, 6 u el 21) porque gana el catalogo. El anuncio solo compraba ventas que iban a llegar igual. Precio 659 -> 699 para probar elasticidad.
 - Combo Aqualaf (Navidad): $1.027 en 7 dias sin ventas, pausado por panel al superar el margen de una venta.
+
+## Aprendido 2026-12-23 (vuelta diaria)
+
+- Mosquitero 100x120 (MLU1477968066): a $699 convirtio 2% (1 venta / 45 visitas) contra 11% a $659 (6 / 52), siempre ganando el catalogo. Vuelto a $659: es el techo en temporada. Para probar precios, mirar ventas/visitas con `/items/{id}/visits/time_window?last=N&unit=day`, no solo unidades.
+- Griferia ducha Aqualaf (campana principal): ~$45 por clic y 0 ventas en 2 dias tras correrse el gasto de la jeringa. Pausada: con ese costo por clic la venta por anuncio sale mas cara que el margen aunque el margen sea alto.
+- La sincronizacion volvio a bajar 13 pozos activos a MFLEX en un dia (mosquitero 100x120 30 -> 14). Seguir reponiendo cada vuelta.
