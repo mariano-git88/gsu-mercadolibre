@@ -337,3 +337,9 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Mosquitero 100x120 (MLU1477968066): a $699 convirtio 2% (1 venta / 45 visitas) contra 11% a $659 (6 / 52), siempre ganando el catalogo. Vuelto a $659: es el techo en temporada. Para probar precios, mirar ventas/visitas con `/items/{id}/visits/time_window?last=N&unit=day`, no solo unidades.
 - Griferia ducha Aqualaf (campana principal): ~$45 por clic y 0 ventas en 2 dias tras correrse el gasto de la jeringa. Pausada: con ese costo por clic la venta por anuncio sale mas cara que el margen aunque el margen sea alto.
 - La sincronizacion volvio a bajar 13 pozos activos a MFLEX en un dia (mosquitero 100x120 30 -> 14). Seguir reponiendo cada vuelta.
+
+## Aprendido 2026-12-24 (vuelta diaria)
+
+- La sincronizacion bajo a MFLEX **toda la linea de candados Bulit** (16 pozos): CDB H 40 (1.440 u en VENTAS) quedo pausado sin stock, igual CDB AR 50 L y CDB H 60. Repuestos con la regla. Nuevo `reponer_stock.py` (simula / `--aplicar`) hace la reposicion completa (pausadas por out_of_stock + activas debajo de la regla) en un paso.
+- Al reactivar CDB H 60, el espejo MLU657647168 volvio a revision (waiting_for_patch), como los otros espejos `#ref!`. La gemela MLU633940525 quedo activa.
+- Erpox Acero MLU658490798 (Navidad): $390 en 7 dias por 1 venta con margen ~$233. Pausado por panel. A-40 MLU669167684 empezo a recibir el gasto corrido ($117 en 2 dias, 0 ventas, margen ~$233): pausar si pasa $233 sin vender.

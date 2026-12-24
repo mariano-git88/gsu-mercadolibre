@@ -86,3 +86,4 @@ cruce_stock.csv
 .streamlit/
 *.toml.bak
 secrets.toml
+reponer_stock_plan.json
