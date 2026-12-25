@@ -343,3 +343,10 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - La sincronizacion bajo a MFLEX **toda la linea de candados Bulit** (16 pozos): CDB H 40 (1.440 u en VENTAS) quedo pausado sin stock, igual CDB AR 50 L y CDB H 60. Repuestos con la regla. Nuevo `reponer_stock.py` (simula / `--aplicar`) hace la reposicion completa (pausadas por out_of_stock + activas debajo de la regla) en un paso.
 - Al reactivar CDB H 60, el espejo MLU657647168 volvio a revision (waiting_for_patch), como los otros espejos `#ref!`. La gemela MLU633940525 quedo activa.
 - Erpox Acero MLU658490798 (Navidad): $390 en 7 dias por 1 venta con margen ~$233. Pausado por panel. A-40 MLU669167684 empezo a recibir el gasto corrido ($117 en 2 dias, 0 ventas, margen ~$233): pausar si pasa $233 sin vender.
+
+## Aprendido 2026-12-25 (vuelta diaria)
+
+- `buybox.py` (sin tope, ~10 min) sobre 263 publicaciones de catalogo: 62 pierden. Cruzado con el piso (`lista_gsu.pisos_por_sku`), solo 7 tenian `price_to_win` >= piso. Las otras 55 de marca propia pierden contra revendedores que venden por debajo de PrecioFinal x 1,85: no se arregla con precio.
+- Bajados a `price_to_win` (sobre piso, neto positivo con `/sites/MLU/listing_prices`): CDB C5 65 CR 859->515, DSD S80 180 T 999->786, CDB AS 40 662->501. Pasaron a `winning` en <45 s, sin pausa por moderacion.
+- No bajar por debajo de $1.000 publicaciones con envio gratis sin medir el envio: el neto puede quedar negativo (CDB WR 40 L / WR 50 L quedaron sin tocar).
+- `ml.get` toma los parametros como kwargs (`ml.get(path, price=..)`), no `params=`.
