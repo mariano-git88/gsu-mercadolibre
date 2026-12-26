@@ -350,3 +350,10 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Bajados a `price_to_win` (sobre piso, neto positivo con `/sites/MLU/listing_prices`): CDB C5 65 CR 859->515, DSD S80 180 T 999->786, CDB AS 40 662->501. Pasaron a `winning` en <45 s, sin pausa por moderacion.
 - No bajar por debajo de $1.000 publicaciones con envio gratis sin medir el envio: el neto puede quedar negativo (CDB WR 40 L / WR 50 L quedaron sin tocar).
 - `ml.get` toma los parametros como kwargs (`ml.get(path, price=..)`), no `params=`.
+
+## Aprendido 2026-12-26 (vuelta diaria)
+
+- Habia mercaderia Bulit nueva sin publicar: candados Ultra Seguridad 64 mm (CDB US A 64, 504 u; CDB US A 64 L, 360 u) y mini inflador de pie serie 200 (INF S2 M PIE MA, 60 u). Sus fichas de catalogo (MLU84669290, MLU74715717, MLU67632511) no tenian ningun vendedor. Publicadas sobre catalogo a 2,8x / 2,8x / 2,6x PrecioFinal: MLU706460283, MLU706460287, MLU706460289.
+- Alta sobre catalogo: `POST /items` con `catalog_product_id`, `catalog_listing: true`, `category_id`, precio, stock, `gold_special`, `SELLER_SKU` y `SELLER_PACKAGE_*`, sin titulo ni fotos (los pone la ficha). Sale `active` en segundos; `price_to_win` dice `not_listed` los primeros minutos.
+- Cruce rapido de SKU con stock y sin publicacion: armar el indice de `cruce_stock.stock_por_deposito` y restar los SKU de las publicaciones; despues filtrar material de punto de venta (MKT, EX, ICJ, TOT, precio 0,01).
+- La silicona acetica transparente tiene dos codigos en Contabilium (GFX A S5 280 T con 36 u y T1 con 1.143 u); la publicacion factura contra T.
