@@ -357,3 +357,11 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Alta sobre catalogo: `POST /items` con `catalog_product_id`, `catalog_listing: true`, `category_id`, precio, stock, `gold_special`, `SELLER_SKU` y `SELLER_PACKAGE_*`, sin titulo ni fotos (los pone la ficha). Sale `active` en segundos; `price_to_win` dice `not_listed` los primeros minutos.
 - Cruce rapido de SKU con stock y sin publicacion: armar el indice de `cruce_stock.stock_por_deposito` y restar los SKU de las publicaciones; despues filtrar material de punto de venta (MKT, EX, ICJ, TOT, precio 0,01).
 - La silicona acetica transparente tiene dos codigos en Contabilium (GFX A S5 280 T con 36 u y T1 con 1.143 u); la publicacion factura contra T.
+
+## Aprendido 2026-12-28 (vuelta diaria)
+
+- Mas mercaderia Bulit sin publicar con ficha de catalogo exacta: engrampadora martillo CAB PRO MT (ficha MLU69637300) y grampas Standard S6/S8 x1000 (CAB R 1000 N / CAB R 1000/8 N, fichas MLU24258433 / MLU24260152). Publicadas: MLU706540467, MLU1571014278, MLU706531833.
+- `domain_discovery` puso la engrampadora en "Martillos"; usar la categoria de las engrampadoras ya publicadas (MLU371993). Grampas: MLU372124 anduvo.
+- Silicona acetica transparente: SKU pasado a GFX A S5 280 T1 (el codigo con mercaderia).
+- Codigos gemelos con stock en uno solo: jeringa 12 g SGC E 12 (EXTRA, 800 u) vs SGC H 12-L.5 (291 u, en uso). Cambiar el SKU cuando se agote el segundo.
+- `/sites/MLU/search` da 403 para esta app y listado.mercadolibre.com.uy da 403 al fetch: no hay precio de competencia sin navegador.
