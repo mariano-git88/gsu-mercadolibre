@@ -365,3 +365,10 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Silicona acetica transparente: SKU pasado a GFX A S5 280 T1 (el codigo con mercaderia).
 - Codigos gemelos con stock en uno solo: jeringa 12 g SGC E 12 (EXTRA, 800 u) vs SGC H 12-L.5 (291 u, en uso). Cambiar el SKU cuando se agote el segundo.
 - `/sites/MLU/search` da 403 para esta app y listado.mercadolibre.com.uy da 403 al fetch: no hay precio de competencia sin navegador.
+
+## Aprendido 2026-12-29 (vuelta diaria)
+
+- Toda la linea de candados Bulit volvio a caer a MFLEX (igual que el 24-dic): 16 pozos repuestos con `reponer_stock.py --aplicar`.
+- Las publicaciones sobre fichas de catalogo nuevas (sin vendedores previos) quedan `winning` pero con **0 visitas** en 3-4 dias: la ficha no tiene trafico. Se sumaron al anuncio de la campana principal (sin subir presupuesto) con `panel_ads.agregar(sesion, [ad_group], 72307, 358685928)`; el `ad_group` sale de `publicidad.leer_ad` (viene `idle` en la campana 346226144) y puede tardar ~1 min en figurar activo.
+- `publicidad.traer_todo` devuelve una tupla: el DataFrame es `[0]`; columnas `gasto`, `facturado`, `unidades`.
+- `preguntas_cron.py` no tiene `--help`: cualquier corrida sin `--simular` es en vivo.
