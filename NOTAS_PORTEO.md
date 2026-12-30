@@ -372,3 +372,7 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - Las publicaciones sobre fichas de catalogo nuevas (sin vendedores previos) quedan `winning` pero con **0 visitas** en 3-4 dias: la ficha no tiene trafico. Se sumaron al anuncio de la campana principal (sin subir presupuesto) con `panel_ads.agregar(sesion, [ad_group], 72307, 358685928)`; el `ad_group` sale de `publicidad.leer_ad` (viene `idle` en la campana 346226144) y puede tardar ~1 min en figurar activo.
 - `publicidad.traer_todo` devuelve una tupla: el DataFrame es `[0]`; columnas `gasto`, `facturado`, `unidades`.
 - `preguntas_cron.py` no tiene `--help`: cualquier corrida sin `--simular` es en vivo.
+
+## Aprendido 2026-12-30 (vuelta diaria)
+
+- **Pausa masiva de la cuenta**: el 30-dic a las 08:58 (UY) quedaron 792 publicaciones `paused` con `sub_status` `paused_by_seller` y el mismo `last_updated`; ningun proceso nuestro escribio a esa hora. Coincide con el "Modo vacaciones" que ML sugiere para las fiestas. Regla: al arrancar cada vuelta, mirar `/users/{id}/items/search?status=active`; si da ~0, avisar al dueno y **no reactivar por cuenta propia** (puede ser cierre de deposito: vender sin poder despachar castiga la reputacion).
