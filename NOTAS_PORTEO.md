@@ -376,3 +376,7 @@ con qué. Dejar `ia_activa` apagado y no deployar
 ## Aprendido 2026-12-30 (vuelta diaria)
 
 - **Pausa masiva de la cuenta**: el 30-dic a las 08:58 (UY) quedaron 792 publicaciones `paused` con `sub_status` `paused_by_seller` y el mismo `last_updated`; ningun proceso nuestro escribio a esa hora. Coincide con el "Modo vacaciones" que ML sugiere para las fiestas. Regla: al arrancar cada vuelta, mirar `/users/{id}/items/search?status=active`; si da ~0, avisar al dueno y **no reactivar por cuenta propia** (puede ser cierre de deposito: vender sin poder despachar castiga la reputacion).
+
+## Aprendido 2026-12-31 (vuelta diaria)
+
+- La cuenta sigue con 0 publicaciones activas y 792 `paused_by_seller` (mismo `last_updated` 30-dic 11:58 UTC); sin respuesta del dueno. No se reactivo. Ojo: `m.get(url, params={'status':...})` ignora el filtro (devuelve el total de todas); poner `?status=` en la URL.
