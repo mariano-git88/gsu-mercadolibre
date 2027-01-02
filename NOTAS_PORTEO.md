@@ -382,3 +382,4 @@ con qué. Dejar `ia_activa` apagado y no deployar
 - La cuenta sigue con 0 publicaciones activas y 792 `paused_by_seller` (mismo `last_updated` 30-dic 11:58 UTC); sin respuesta del dueno. No se reactivo. Ojo: `m.get(url, params={'status':...})` ignora el filtro (devuelve el total de todas); poner `?status=` en la URL.
 - (01-ene) Items `under_review` con sub_status `forbidden`: ML rechaza el cambio de precio (`item.price.not_modifiable`). Con `waiting_for_patch` si deja. `lista_gsu.plan_subir_al_piso` solo mira activas: con la cuenta pausada, revisar pausadas/en revision a mano contra `piso_de`.
 - (01-ene) Cuenta pausada a proposito por Mariano (modo vacaciones) hasta el 18-ene. No reactivar. Al volver: reponer_stock, lista_gsu sobre todo, recalcular margenes (vencen 17-ene) y revisar anuncios.
+- (02-ene) Sin cambios: cuenta en pausa, 0 facturas sin concepto, 0 preguntas. Las 3 `under_review/forbidden` siguen igual.
